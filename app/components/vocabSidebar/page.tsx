@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CaretDownOutlined, CaretRightOutlined } from "@ant-design/icons";
@@ -13,7 +13,7 @@ export interface TopicData {
 }
 
 interface PartSidebarProps {
-  data: TopicData[];
+  data?: TopicData[];
 }
 
 const SingleTopic = ({
@@ -112,7 +112,7 @@ const SingleTopic = ({
   );
 };
 
-export default function PartSidebar({ data }: PartSidebarProps) {
+function PartSidebar({ data = [] }: PartSidebarProps) {
   const searchParams = useSearchParams();
   const activePartId = searchParams.get("part");
 
@@ -165,5 +165,13 @@ export default function PartSidebar({ data }: PartSidebarProps) {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function PartSidebarPage(props: PartSidebarProps) {
+  return (
+    <Suspense fallback={null}>
+      <PartSidebar {...props} />
+    </Suspense>
   );
 }

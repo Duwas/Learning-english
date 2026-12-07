@@ -2,7 +2,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback  } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Alert,
@@ -27,8 +27,8 @@ import WritingComponent from "@/app/components/exerciseCard/exWrite";
 import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
 
-import "bootstrap/dist/css/bootstrap.min.css";
-import ProtectedRoute from "@/app/routes/ProtectedRoute";
+// import "bootstrap/dist/css/bootstrap.min.css";
+import ProtectedRoute from "@/app/auth/routes/ProtectedRoute";
 
 const { Text } = Typography;
 
@@ -182,7 +182,7 @@ const WritingResultModal: React.FC<WritingModalProps> = ({
   );
 };
 
-export default function WritingTestPage() {
+function WritingTestPage() {
   const searchParams = useSearchParams();
   const topicId = searchParams.get("topicId");
 
@@ -283,28 +283,36 @@ export default function WritingTestPage() {
   return (
     <>
       <ProtectedRoute>
-      <MainHeader />
+        <MainHeader />
 
-      {/* Modal hiện kết quả */}
-      {isModalOpen && writingResult && (
-        <WritingResultModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          result={writingResult}
-          onRedo={resetQuizAndFetch}
+        {/* Modal hiện kết quả */}
+        {isModalOpen && writingResult && (
+          <WritingResultModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            result={writingResult}
+            onRedo={resetQuizAndFetch}
+          />
+        )}
+
+        <WritingComponent
+          exercise={exerciseData}
+          transcript={transcript}
+          setTranscript={setTranscript}
+          onSubmit={handleSubmitWriting}
+          isSubmitting={isSubmitting}
         />
-      )}
 
-      <WritingComponent
-        exercise={exerciseData}
-        transcript={transcript}
-        setTranscript={setTranscript}
-        onSubmit={handleSubmitWriting}
-        isSubmitting={isSubmitting}
-      />
-
-      <MainFooter />
+        <MainFooter />
       </ProtectedRoute>
     </>
+  );
+}
+
+export default function WritingTestPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <WritingTestPage />
+    </Suspense>
   );
 }

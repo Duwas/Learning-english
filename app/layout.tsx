@@ -3,7 +3,7 @@ import "@/app/globals.css";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import "bootstrap/dist/css/bootstrap.min.css";
 import BootstrapClient from "./bootstrap-client";
-import "./css/main-menu.css";
+import "./CSS/main-menu.css";
 
 import { ToastProvider } from "./context/ToastContext";
 import { LoadingProvider } from "./context/LoadingProvider";

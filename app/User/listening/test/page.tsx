@@ -11,15 +11,15 @@ import {
   CloseCircleOutlined,
   RedoOutlined,
 } from "@ant-design/icons";
-import { useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback  } from "react";
 import { AxiosError, AxiosResponse } from "axios";
 
 import api from "@/app/services/api";
 import flashAPI from "@/app/services/api/flashAPI";
 import ListeningComponent from "@/app/components/exerciseCard/exListen";
 
-import "bootstrap/dist/css/bootstrap.min.css";
-import ProtectedRoute from "@/app/routes/ProtectedRoute";
+// import "bootstrap/dist/css/bootstrap.min.css";
+import ProtectedRoute from "@/app/auth/routes/ProtectedRoute";
 
 interface Option {
   optionId: number;
@@ -175,7 +175,7 @@ const ResultModal = ({
   );
 };
 
-export default function ListeningTestPage() {
+function ListeningTestPage() {
   const searchParams = useSearchParams();
   const topicId = searchParams.get("topicId");
 
@@ -195,7 +195,7 @@ export default function ListeningTestPage() {
     setError(null);
     try {
       const res: AxiosResponse<ExerciseData[]> = await api.get(
-        `/quiz-tree/getByTopic/${topicId}`
+        `/quiz-tree/getByTopic/${topicId}`,
       );
       if (res.data && res.data.length > 0) {
         setExerciseData(res.data[0]);
@@ -233,7 +233,7 @@ export default function ListeningTestPage() {
 
   const submitToBackend = async (
     exerciseId: number,
-    answers: Record<number, number>
+    answers: Record<number, number>,
   ) => {
     const userAnswersArray = Object.entries(answers).map(([qId, oId]) => ({
       questionId: parseInt(qId),
@@ -285,7 +285,7 @@ export default function ListeningTestPage() {
         [questionId]: value,
       }));
     },
-    [isSubmitted]
+    [isSubmitted],
   );
 
   const handleSubmitQuiz = () => {
@@ -296,7 +296,7 @@ export default function ListeningTestPage() {
     ) {
       if (
         !window.confirm(
-          `Bạn chưa trả lời hết các câu hỏi. Bạn có muốn nộp bài?`
+          `Bạn chưa trả lời hết các câu hỏi. Bạn có muốn nộp bài?`,
         )
       ) {
         return;
@@ -366,5 +366,13 @@ export default function ListeningTestPage() {
         <MainFooter />
       </ProtectedRoute>
     </>
+  );
+}
+
+export default function ListeningTestPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <ListeningTestPage />
+    </Suspense>
   );
 }

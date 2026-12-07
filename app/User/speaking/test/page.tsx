@@ -1,12 +1,12 @@
 "use client";
 
-import React, {
+import React, { Suspense,
   useState,
   useEffect,
   Dispatch,
   SetStateAction,
   useCallback,
-} from "react";
+ } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Alert,
@@ -29,7 +29,7 @@ import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
 
 // import "bootstrap/dist/css/bootstrap.min.css";
-import ProtectedRoute from "@/app/routes/ProtectedRoute";
+import ProtectedRoute from "@/app/auth/routes/ProtectedRoute";
 
 const { Text, Title } = Typography;
 
@@ -190,7 +190,7 @@ const SpeakingResultModal: React.FC<SpeakingModalProps> = ({
   );
 };
 
-export default function SpeakingTestPage() {
+function SpeakingTestPage() {
   const searchParams = useSearchParams();
   const topicId = searchParams.get("topicId");
 
@@ -325,5 +325,13 @@ export default function SpeakingTestPage() {
       <MainFooter />
       {/* </ProtectedRoute> */}
     </>
+  );
+}
+
+export default function SpeakingTestPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <SpeakingTestPage />
+    </Suspense>
   );
 }

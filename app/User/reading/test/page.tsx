@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback  } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, Spin, Divider, Button, Modal, Tag } from "antd";
 import {
@@ -17,8 +17,8 @@ import ReadingQuizComponent from "@/app/components/exerciseCard/exRead";
 import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
 
-import "bootstrap/dist/css/bootstrap.min.css";
-import ProtectedRoute from "@/app/routes/ProtectedRoute";
+// import "bootstrap/dist/css/bootstrap.min.css";
+import ProtectedRoute from "@/app/auth/routes/ProtectedRoute";
 
 interface Option {
   optionId: number;
@@ -174,7 +174,7 @@ const ResultModal = ({
   );
 };
 
-export default function ReadingTestPage() {
+function ReadingTestPage() {
   const searchParams = useSearchParams();
   const topicId = searchParams.get("topicId");
 
@@ -357,5 +357,13 @@ export default function ReadingTestPage() {
         <MainFooter />
       </ProtectedRoute>
     </>
+  );
+}
+
+export default function ReadingTestPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <ReadingTestPage />
+    </Suspense>
   );
 }

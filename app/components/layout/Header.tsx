@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Layout, Menu, Button, Avatar } from "antd";
 import type { MenuProps } from "antd";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import "../../css/main-menu.css";
+import "../../CSS/main-menu.css";
 
 import api from "@/app/services/api";
 import infoApi from "@/app/services/api/infoAPI";
@@ -298,4 +298,10 @@ const MainHeader = () => {
   );
 };
 
-export default MainHeader;
+export default function MainHeaderWrapper() {
+  return (
+    <React.Suspense fallback={null}>
+      <MainHeader />
+    </React.Suspense>
+  );
+}

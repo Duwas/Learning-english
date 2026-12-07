@@ -41,7 +41,9 @@ const { confirm } = Modal;
 const SIDEBAR_WIDTH = 240;
 const HEADER_HEIGHT = 64;
 
-const API_DOMAIN = "https://nonvoluntary-dianoetically-marilynn.ngrok-free.dev";
+const API_DOMAIN = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082/api"
+).replace(/\/api\/?$/, "");
 
 interface Level {
   id: number;

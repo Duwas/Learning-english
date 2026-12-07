@@ -1,14 +1,14 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState  } from "react";
 import api from "@/app/services/api";
 import WritingTopicCard from "@/app/components/TopicCard/writingpage";
 import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
 const WRITING_COLOR = "#52c41a";
 
-export default function WritingPage() {
+function WritingPage() {
   const searchParams = useSearchParams();
   const skill = searchParams.get("skill") || "Writing";
   const level = searchParams.get("level") || "A1";
@@ -116,5 +116,13 @@ export default function WritingPage() {
       </div>
       <MainFooter />
     </>
+  );
+}
+
+export default function WritingPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <WritingPage />
+    </Suspense>
   );
 }

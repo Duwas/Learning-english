@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState  } from "react";
 import api from "@/app/services/api";
 import ReadingTopicCard from "@/app/components/TopicCard/readingpage";
 import { Main } from "next/document";
@@ -27,7 +27,7 @@ const mockReadingTopics = [
   },
 ];
 
-export default function ReadingPage() {
+function ReadingPage() {
   const searchParams = useSearchParams();
   const skill = searchParams.get("skill") || "Reading";
   const level = searchParams.get("level") || "A1";
@@ -131,5 +131,13 @@ export default function ReadingPage() {
       </div>
       <MainFooter />
     </>
+  );
+}
+
+export default function ReadingPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <ReadingPage />
+    </Suspense>
   );
 }

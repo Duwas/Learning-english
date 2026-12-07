@@ -10,7 +10,7 @@ import {
   SafetyCertificateOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from "@/app/context/AuthContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {

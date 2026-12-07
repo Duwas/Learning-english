@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState  } from "react";
 import api from "@/app/services/api";
 import TopicCard from "@/app/components/TopicCard/listenpage";
 import MainHeader from "@/app/components/layout/Header";
@@ -9,7 +9,7 @@ import MainFooter from "@/app/components/layout/Footer";
 
 const mockTopics = [{}];
 
-export default function ListenPage() {
+function ListenPage() {
   const searchParams = useSearchParams();
   const skill = searchParams.get("skill") || "Listening";
   const level = searchParams.get("level") || "A1";
@@ -106,5 +106,13 @@ export default function ListenPage() {
       </div>
       <MainFooter />
     </>
+  );
+}
+
+export default function ListenPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <ListenPage />
+    </Suspense>
   );
 }

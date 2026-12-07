@@ -9,7 +9,7 @@ export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [auth, setAuth] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [                                   loading, setLoading] = useState(true);
   const router = useRouter();
 
   // INIT

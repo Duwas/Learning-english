@@ -1,10 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 export interface GrmSidebarProps {
-  data: GrmTopicData[];
+  data?: GrmTopicData[];
 }
 export interface GrmTopicData {
   topic_id: number;
@@ -59,7 +59,7 @@ const SingleGrmTopic = ({
   );
 };
 
-export default function GrmSidebar({ data }: GrmSidebarProps) {
+function GrmSidebar({ data = [] }: GrmSidebarProps) {
   const searchParams = useSearchParams();
   const activePartId = searchParams.get("part");
 
@@ -104,5 +104,13 @@ export default function GrmSidebar({ data }: GrmSidebarProps) {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function GrmSidebarPage(props: GrmSidebarProps) {
+  return (
+    <Suspense fallback={null}>
+      <GrmSidebar {...props} />
+    </Suspense>
   );
 }

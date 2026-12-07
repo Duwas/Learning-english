@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState  } from "react";
 import api from "@/app/services/api";
 import SpeakingTopicCard from "@/app/components/TopicCard/speakingpage";
 import "../../globals.css";
@@ -32,7 +32,7 @@ const mockSpeakingTopics = [
   },
 ];
 
-export default function SpeakPage() {
+function SpeakPage() {
   const searchParams = useSearchParams();
   const skill = searchParams.get("skill") || "Speaking";
   const level = searchParams.get("level") || "A1";
@@ -147,5 +147,13 @@ export default function SpeakPage() {
       </div>
       <MainFooter />
     </>
+  );
+}
+
+export default function SpeakPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <SpeakPage />
+    </Suspense>
   );
 }

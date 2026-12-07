@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from "react";
+import React, { Suspense, useMemo, useState, useEffect  } from "react";
 import { useSearchParams } from "next/navigation";
 import GrmSidebar, { GrmTopicData } from "@/app/components/grmSidebar/page";
 import MainHeader from "@/app/components/layout/Header";
@@ -9,7 +9,7 @@ import grammarAPI from "@/app/services/api/TreeGrmAPI";
 import { useApi } from "@/app/hooks/useApi";
 import { useToast } from "@/app/hooks/useToast";
 import QuizModal from "@/app/components/quiz/page";
-import ProtectedRoute from "@/app/routes/ProtectedRoute";
+import ProtectedRoute from "@/app/auth/routes/ProtectedRoute";
 import axios from "axios";
 
 interface LessonItem {
@@ -22,7 +22,7 @@ interface LessonItem {
   imageUrl: string;
 }
 
-export default function GrammarLearnPage() {
+function GrammarLearnPage() {
   const { showToast } = useToast();
   const { callApi } = useApi(showToast);
   const searchParams = useSearchParams();
@@ -115,7 +115,7 @@ export default function GrammarLearnPage() {
 
   return (
     <>
-      {/* <ProtectedRoute> */}
+      <ProtectedRoute>
       <MainHeader />
       <div className="container py-4" style={{ marginTop: "80px" }}>
         <div className="mb-4 border-bottom pb-2 d-flex justify-content-between align-items-center">
@@ -335,7 +335,15 @@ export default function GrammarLearnPage() {
       />
 
       <MainFooter />
-      {/* </ProtectedRoute> */}
+      </ProtectedRoute>
     </>
+  );
+}
+
+export default function GrammarLearnPagePage() {
+  return (
+    <Suspense fallback={null}>
+      <GrammarLearnPage />
+    </Suspense>
   );
 }

@@ -72,9 +72,10 @@ const SpeakingComponent: React.FC<SpeakingProps> = ({
 
       mediaRecorder.onstop = () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+        const extension = mimeType.includes("mp4") ? "mp4" : "webm";
         const audioFile = new File(
           [audioBlob],
-          `recording_${Date.now()}.webm`,
+          `recording_${Date.now()}.${extension}`,
           { type: mimeType }
         );
         setFileToSubmit(audioFile);
