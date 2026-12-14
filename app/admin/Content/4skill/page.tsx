@@ -42,7 +42,8 @@ const SIDEBAR_WIDTH = 240;
 const HEADER_HEIGHT = 64;
 
 const API_DOMAIN = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082/api"
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://english-web-server.onrender.com/api"
 ).replace(/\/api\/?$/, "");
 
 interface Level {

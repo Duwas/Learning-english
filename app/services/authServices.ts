@@ -23,7 +23,9 @@ export interface LoginResponse {
   user: User;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082/api"; 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://english-web-server.onrender.com/api"; 
 
 //const API_BASE = "https://192.168.89.5:8082/api"; 
 

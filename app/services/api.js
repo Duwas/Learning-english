@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082/api",
+  baseURL:
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://english-web-server.onrender.com/api",
   headers: {
     "ngrok-skip-browser-warning": "true",
   },
