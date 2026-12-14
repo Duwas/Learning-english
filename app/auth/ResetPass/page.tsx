@@ -128,7 +128,7 @@ function ResetPassContent() {
   return (
     <>
       <MainHeader />
-      <div className="forgot-password-container container-fluid vh-100 p-0">
+      <div className="forgot-password-container container-fluid min-vh-100 p-0" style={{ overflowY: "auto" }}>
         <div className="row h-100 g-0">
           <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center forgot-password-image-col">
             <img
@@ -166,7 +166,7 @@ function ResetPassContent() {
                   <input
                     className={`form-control ${errors.otp ? "is-invalid" : ""}`}
                     value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     maxLength={6}
                     placeholder="Nhập OTP (6 chữ số)"
                     disabled={loading}
