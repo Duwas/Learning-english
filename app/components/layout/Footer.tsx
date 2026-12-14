@@ -50,6 +50,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/levels/a1"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     A1 Elementary
@@ -58,6 +59,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/levels/a2"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     A2 Pre-intermediate
@@ -66,6 +68,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/levels/b1"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     B1 Intermediate
@@ -74,6 +77,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/levels/b1"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     B2 Upper-Intermediate
@@ -82,6 +86,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/levels/b1"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     C1 Advanced
@@ -96,6 +101,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/about"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     About us
@@ -104,6 +110,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/terms"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Terms of Use
@@ -112,6 +119,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/privacy"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Privacy Policy
@@ -120,6 +128,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/cookie-policy"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Cookie Policy
@@ -128,6 +137,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/cookie-declaration"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Cookie Declaration
@@ -142,6 +152,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/contact"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Contact us
@@ -150,6 +161,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/request-topic"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Request a topic for a lesson
@@ -158,6 +170,7 @@ const MainFooter = () => {
                 <li>
                   <Link
                     href="/cookie-consent"
+                    prefetch={false}
                     className="text-decoration-none text-white-50"
                   >
                     Change your cookie consent
@@ -204,6 +217,7 @@ const MainFooter = () => {
             <div className="col-md-3 d-flex flex-column justify-content-start align-items-md-end">
               <Link
                 href="/pro-upgrade"
+                prefetch={false}
                 className="btn btn-pro-green btn-outline-light fw-semibold"
                 style={{
                   width: "200px",
