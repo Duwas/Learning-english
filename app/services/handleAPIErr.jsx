@@ -2,37 +2,30 @@ export const handleApiError = (error, showToast, opShowToast = true) => {
   if (!opShowToast) return;
 
   if (error.response) {
+    const serverMsg =
+      typeof error.response.data === "string"
+        ? error.response.data
+        : error.response.data?.message;
+
     switch (error.response.status) {
       case 400:
-        showToast(
-          "error",
-          "Thất bại",
-          error.response.data?.message || "Vui lòng kiểm tra lại"
-        );
+        showToast("error", "Thất bại", serverMsg || "Vui lòng kiểm tra lại");
         break;
       case 404:
-        showToast(
-          "error",
-          "Cảnh báo",
-          error.response.data?.message || "Vui lòng kiểm tra lại"
-        );
+        showToast("error", "Cảnh báo", serverMsg || "Vui lòng kiểm tra lại");
         break;
       case 403:
         showToast(
           "error",
           "Không có quyền",
-          "Bạn không được phép thực hiện hành động này"
+          serverMsg || "Bạn không được phép thực hiện hành động này"
         );
         break;
       case 500:
-        showToast("error", "Lỗi hệ thống", "Vui lòng thử lại sau");        
+        showToast("error", "Lỗi hệ thống", serverMsg || "Vui lòng thử lại sau");
         break;
       default:
-        showToast(
-          "error",
-          "Lỗi",
-          error.response.data?.message || "Có sự cố xảy ra"
-        );
+        showToast("error", "Lỗi", serverMsg || "Có sự cố xảy ra");
     }
   } else if (error.request) {
     showToast(

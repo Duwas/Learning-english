@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect, FormEvent, useContext } from "react";
+import React, { useState, FormEvent, useContext } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import authApi from "@/app/services/api/authAPI";
 import { isValidEmail } from "@/app/services/ultis/validator";
 import { useApi } from "@/app/hooks/useApi";
@@ -9,101 +10,44 @@ import { LoadingContext } from "@/app/context/LoadingContext";
 import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
 import "./ForgotPassword.css";
-import { handleApiError } from "@/app/services/handleAPIErr";
 
 export default function ForgotPassword() {
   const router = useRouter();
   const { showToast } = useToast();
-  const { loading, setLoading } = useContext(LoadingContext);
+  const { loading } = useContext(LoadingContext);
   const { callApi } = useApi(showToast);
 
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpError, setOtpError] = useState(false);
-  const [isDialog, setIsDialog] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(0);
 
-  // ================= Submit email =================
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email.trim() || !isValidEmail(email))
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       return showToast("error", "Lỗi", "Vui lòng nhập email hợp lệ");
+    }
 
-    setLoading();
     localStorage.removeItem("otpExpire");
 
     try {
-      await callApi(() => authApi.forgot_password({ email }), true, true);
+      await callApi(
+        () => authApi.forgot_password({ email: trimmedEmail }),
+        false,
+        true
+      );
+      localStorage.setItem("resetEmail", trimmedEmail);
+      localStorage.setItem("otpExpire", (Date.now() + 60000).toString());
       showToast(
         "success",
         "Thành công",
         "OTP đã gửi. Vui lòng kiểm tra email."
       );
-
-      setIsDialog(true);
-      setTimeLeft(30);
-      localStorage.setItem("otpExpire", (Date.now() + 30000).toString());
+      router.push(`/auth/ResetPass?email=${encodeURIComponent(trimmedEmail)}`);
     } catch (err: any) {
-      showToast(
-        "error",
-        "Lỗi",
-        err?.response?.data?.message || "Không thể gửi OTP"
-      );
-    } finally {
-      setLoading();
-    }
-  };
-
-  useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(
-      () => setTimeLeft((prev) => Math.max(prev - 1, 0)),
-      1000
-    );
-    return () => clearInterval(timer);
-  }, [timeLeft]);
-
-  const handleOTP = async () => {
-    if (!otp || otp.length !== 6) {
-      setOtpError(true);
-      return;
-    }
-
-    setOtpError(false);
-    setLoading();
-
-    try {
-      await callApi(() => authApi.verify_otp({ email, otp }), true, true);
-      showToast("success", "Thành công", "Xác nhận OTP thành công!");
-      localStorage.removeItem("otpExpire");
-      router.push(`/auth/ResetPass?email=${encodeURIComponent(email)}`);
-    } catch (err: any) {
-      showToast(
-        "error",
-        "OTP sai",
-        err?.response?.data?.message || "Mã OTP không chính xác!"
-      );
-    } finally {
-      setLoading();
-    }
-  };
-
-  const resendOtp = async () => {
-    if (timeLeft > 0) return;
-    setLoading();
-    try {
-      await authApi.resend_otp({ email });
-      setTimeLeft(30);
-      localStorage.setItem("otpExpire", (Date.now() + 30000).toString());
-      showToast("success", "Thành công", "Đã gửi lại OTP!");
-    } catch (err: any) {
-      showToast(
-        "error",
-        "Lỗi",
-        err?.response?.data?.message || "Không thể gửi lại OTP"
-      );
-    } finally {
-      setLoading();
+      const msg =
+        typeof err?.response?.data === "string"
+          ? err.response.data
+          : err?.response?.data?.message;
+      showToast("error", "Lỗi", msg || "Không thể gửi OTP");
     }
   };
 
@@ -123,6 +67,9 @@ export default function ForgotPassword() {
           <div className="col-lg-5 d-flex justify-content-center align-items-center bg-white">
             <div className="forgot-password-form-container">
               <h2 className="forgot-password-title">Quên mật khẩu?</h2>
+              <p className="forgot-password-subtitle">
+                Nhập email đã đăng ký để nhận mã OTP đặt lại mật khẩu.
+              </p>
 
               <form onSubmit={handleSubmit}>
                 <div className="form-group mb-4">
@@ -135,40 +82,20 @@ export default function ForgotPassword() {
                     disabled={loading}
                   />
                 </div>
-                <button type="submit" className="btn btn-danger w-100">
+                <button
+                  type="submit"
+                  className="btn btn-danger w-100"
+                  disabled={loading}
+                >
                   Gửi mã OTP
                 </button>
               </form>
 
-              {isDialog && (
-                <div className="otp-dialog">
-                  <h5>Nhập mã OTP</h5>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    className={`form-control-custom ${
-                      otpError ? "is-invalid" : ""
-                    }`}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                  />
-
-                  <button
-                    className="btn btn-primary w-100 mt-3"
-                    onClick={handleOTP}
-                  >
-                    Xác nhận OTP
-                  </button>
-
-                  <button
-                    className="btn btn-outline-secondary w-100 mt-3"
-                    onClick={resendOtp}
-                    disabled={timeLeft > 0}
-                  >
-                    Gửi lại OTP {timeLeft > 0 ? `(${timeLeft}s)` : ""}
-                  </button>
-                </div>
-              )}
+              <div className="mt-3 text-center">
+                <Link href="/auth/login" className="back-to-login-link">
+                  Quay lại đăng nhập
+                </Link>
+              </div>
             </div>
           </div>
         </div>

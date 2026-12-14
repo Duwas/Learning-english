@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useContext } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useState, useEffect, useContext } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import MainHeader from "@/app/components/layout/Header";
 import MainFooter from "@/app/components/layout/Footer";
@@ -10,13 +10,15 @@ import { useApi } from "@/app/hooks/useApi";
 import authApi from "@/app/services/api/authAPI";
 import { isValidPassword } from "@/app/services/ultis/validator";
 import { LoadingContext } from "@/app/context/LoadingContext";
+import "../ForgotPassword/ForgotPassword.css";
 
-
-export default function ResetPass() {
+function ResetPassContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { showToast } = useToast();
   const { callApi } = useApi(showToast);
-  const { loading, setLoading } = useContext(LoadingContext);
+  const { loading } = useContext(LoadingContext);
+
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -24,28 +26,30 @@ export default function ResetPass() {
   const [timeLeft, setTimeLeft] = useState(0);
 
   const [errors, setErrors] = useState({
+    email: false,
     otp: false,
     password: false,
     confirmPassword: false,
   });
 
   useEffect(() => {
-    const savedEmail = localStorage.getItem("resetEmail");
-    if (!savedEmail) {
-      showToast.error("Email không tồn tại");
-    return; 
+    const queryEmail = searchParams.get("email");
+    const savedEmail = queryEmail || localStorage.getItem("resetEmail") || "";
+    if (savedEmail) {
+      setEmail(savedEmail);
+      localStorage.setItem("resetEmail", savedEmail);
+    } else {
+      showToast("error", "Lỗi", "Email không tồn tại, vui lòng nhập lại");
     }
-    setEmail(savedEmail);
 
     const expire = localStorage.getItem("otpExpire");
     if (expire) {
-      const remain = Math.floor((parseInt(expire) - Date.now()) / 1000);
+      const remain = Math.floor((parseInt(expire, 10) - Date.now()) / 1000);
       if (remain > 0) setTimeLeft(remain);
       else localStorage.removeItem("otpExpire");
     }
-  }, []);
+  }, [searchParams]);
 
-  
   useEffect(() => {
     if (timeLeft <= 0) return;
     const timer = setInterval(() => {
@@ -61,7 +65,8 @@ export default function ResetPass() {
 
   const validate = () => {
     const e = {
-      otp: otp.length !== 6,
+      email: !email.trim(),
+      otp: otp.trim().length !== 6,
       password: !isValidPassword(newPassword),
       confirmPassword: newPassword !== confirmPassword,
     };
@@ -69,121 +74,184 @@ export default function ResetPass() {
     return !Object.values(e).some(Boolean);
   };
 
-
-  const handleReset = async () => {
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!validate()) return;
 
     try {
-    await callApi(() => authApi.reset_password({ email, otp, newPassword }));
-        showToast("success", "Thành công", "Đổi mật khẩu thành công!");
-        localStorage.removeItem("resetEmail");
-        router.push("/auth/login"); 
+      await callApi(
+        () =>
+          authApi.reset_password({
+            email: email.trim(),
+            otp: otp.trim(),
+            newPassword,
+          }),
+        false,
+        true
+      );
+      showToast("success", "Thành công", "Đổi mật khẩu thành công!");
+      localStorage.removeItem("resetEmail");
+      localStorage.removeItem("otpExpire");
+      router.push("/auth/login");
     } catch (err: any) {
-        showToast(
-            "error",
-            "Thất bại",
-            err?.response?.data?.message || "Đổi mật khẩu thất bại!"
-        );
+      const msg =
+        typeof err?.response?.data === "string"
+          ? err.response.data
+          : err?.response?.data?.message;
+      showToast("error", "Thất bại", msg || "Đổi mật khẩu thất bại!");
     }
-
   };
 
-  // Gửi lại OTP
   const handleResend = async () => {
-    const expire = Date.now() + 60000;
-    localStorage.setItem("otpExpire", expire.toString());
-    setTimeLeft(60);
-
+    if (!email.trim()) {
+      return showToast("error", "Lỗi", "Vui lòng nhập email");
+    }
     try {
-      await callApi(() => authApi.resend_otp({ email }), true, true);
+      await callApi(
+        () => authApi.resend_otp({ email: email.trim() }),
+        false,
+        true
+      );
+      const expire = Date.now() + 60000;
+      localStorage.setItem("otpExpire", expire.toString());
+      setTimeLeft(60);
       showToast("success", "Thành công", "Gửi lại mã OTP thành công!");
-    } catch {}
+    } catch (err: any) {
+      const msg =
+        typeof err?.response?.data === "string"
+          ? err.response.data
+          : err?.response?.data?.message;
+      showToast("error", "Thất bại", msg || "Không thể gửi lại mã OTP!");
+    }
   };
 
   return (
     <>
-    <MainHeader />
+      <MainHeader />
       <div className="forgot-password-container container-fluid vh-100 p-0">
         <div className="row h-100 g-0">
           <div className="col-lg-7 d-none d-lg-flex justify-content-center align-items-center forgot-password-image-col">
-            <img src="/img/image.png" 
-            alt="Forgot Password" 
-            className="forgot-password-image" />
+            <img
+              src="/img/image.png"
+              alt="Reset Password"
+              className="forgot-password-image"
+            />
+          </div>
+
+          <div className="col-lg-5 d-flex justify-content-center align-items-center bg-white">
+            <div className="forgot-password-form-container">
+              <h2 className="forgot-password-title">Đặt lại mật khẩu</h2>
+              <p className="forgot-password-subtitle">
+                Nhập mã OTP đã gửi về email và mật khẩu mới.
+              </p>
+
+              <form onSubmit={handleReset}>
+                <div className="mb-3">
+                  <label className="form-label-custom">Email</label>
+                  <input
+                    type="email"
+                    className={`form-control ${errors.email ? "is-invalid" : ""}`}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Nhập email"
+                    disabled={loading}
+                  />
+                  {errors.email && (
+                    <div className="invalid-feedback">Vui lòng nhập email</div>
+                  )}
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label-custom">Mã OTP</label>
+                  <input
+                    className={`form-control ${errors.otp ? "is-invalid" : ""}`}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    maxLength={6}
+                    placeholder="Nhập OTP (6 chữ số)"
+                    disabled={loading}
+                  />
+                  {errors.otp && (
+                    <div className="invalid-feedback">OTP phải gồm 6 chữ số</div>
+                  )}
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label-custom">Mật khẩu mới</label>
+                  <input
+                    type="password"
+                    className={`form-control ${errors.password ? "is-invalid" : ""}`}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Mật khẩu mới (>= 8 ký tự)"
+                    disabled={loading}
+                  />
+                  {errors.password && (
+                    <div className="invalid-feedback">
+                      Mật khẩu phải tối thiểu 8 ký tự.
+                    </div>
+                  )}
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label-custom">Xác nhận mật khẩu</label>
+                  <input
+                    type="password"
+                    className={`form-control ${
+                      errors.confirmPassword ? "is-invalid" : ""
+                    }`}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Nhập lại mật khẩu"
+                    disabled={loading}
+                  />
+                  {errors.confirmPassword && (
+                    <div className="invalid-feedback">Mật khẩu không khớp</div>
+                  )}
+                </div>
+
+                <div className="mb-3">
+                  {timeLeft > 0 ? (
+                    <span className="text-muted">Gửi lại OTP sau: {timeLeft}s</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-link p-0"
+                      onClick={handleResend}
+                      disabled={loading}
+                    >
+                      Gửi lại OTP
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-danger w-100"
+                  disabled={loading}
+                >
+                  Đặt lại mật khẩu
+                </button>
+              </form>
+
+              <div className="mt-3 text-center">
+                <Link href="/auth/login" className="back-to-login-link">
+                  Quay lại đăng nhập
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      <div className="container py-5">
-        <h3 className="mb-4">Đặt lại mật khẩu</h3>
-
-        <p>Email: <strong>{email}</strong></p>
-
-        {/* OTP */}
-        <div className="mb-3">
-          <label>Mã OTP</label>
-          <input
-            className={`form-control ${errors.otp ? "is-invalid" : ""}`}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            maxLength={6}
-            placeholder="Nhập OTP"
-          />
-          {errors.otp && <div className="invalid-feedback">OTP không hợp lệ</div>}
-        </div>
-
-        {/* Password */}
-        <div className="mb-3">
-          <label>Mật khẩu mới</label>
-          <input
-            type="password"
-            className={`form-control ${errors.password ? "is-invalid" : ""}`}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Mật khẩu mới"
-          />
-          {errors.password && (
-            <div className="invalid-feedback">
-              Mật khẩu phải tối thiểu 8 ký tự, có chữ HOA, thường, số.
-            </div>
-          )}
-        </div>
-
-        {/* Confirm Password */}
-        <div className="mb-3">
-          <label>Xác nhận mật khẩu</label>
-          <input
-            type="password"
-            className={`form-control ${errors.confirmPassword ? "is-invalid" : ""}`}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Nhập lại mật khẩu"
-          />
-          {errors.confirmPassword && (
-            <div className="invalid-feedback">Mật khẩu không khớp</div>
-          )}
-        </div>
-
-        {/* Resend OTP + time */}
-        <div className="mb-3">
-          {timeLeft > 0 ? (
-            <span>Gửi lại OTP sau: {timeLeft}s</span>
-          ) : (
-            <button className="btn btn-link p-0" onClick={handleResend}>
-              Gửi lại OTP
-            </button>
-          )}
-        </div>
-
-        <button className="btn btn-danger w-100" onClick={handleReset}>
-          Đặt lại mật khẩu
-        </button>
-
-        <div className="mt-3 text-center">
-          <Link href="/auth/login">Quay lại đăng nhập</Link>
-        </div>
-      </div>
-
       <MainFooter />
     </>
+  );
+}
+
+export default function ResetPass() {
+  return (
+    <Suspense fallback={null}>
+      <ResetPassContent />
+    </Suspense>
   );
 }
